@@ -42,7 +42,9 @@ public class Blazicon : BlaziconBase
             result.AddStyleFromAttributes(Attributes);
             result.AddStyle("color", Svg?.Color, !string.IsNullOrEmpty(Svg?.Color));
             result.AddStyle("font-size", Svg?.Size, !string.IsNullOrEmpty(Svg?.Size));
-            result.AddStyle("transform", Svg?.TransformStyle, !string.IsNullOrEmpty(Svg?.TransformStyle));
+
+            var transform = Svg?.TransformStyle;
+            result.AddStyle("transform", transform, !string.IsNullOrEmpty(transform));
 
             foreach (var prop in Svg?.Animation?.ToCssCustomProperties() ?? new Dictionary<string, string>())
             {
@@ -65,9 +67,10 @@ public class Blazicon : BlaziconBase
             __builder.OpenElement(0, "svg");
             __builder.AddMultipleAttributes(1, Svg.Attributes.Select(x => new KeyValuePair<string, object>(x.Key, x.Value ?? string.Empty)));
 
-            if (!string.IsNullOrEmpty(StyleAttribute))
+            var style = StyleAttribute;
+            if (!string.IsNullOrEmpty(style))
             {
-                __builder.AddAttribute(101, "style", StyleAttribute);
+                __builder.AddAttribute(101, "style", style);
             }
 
             __builder.AddMultipleAttributes(102, AttributesNoStyle);

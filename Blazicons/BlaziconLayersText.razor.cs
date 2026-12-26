@@ -52,7 +52,9 @@ public partial class BlaziconLayersText
             result.AddStyleFromAttributes(Attributes);
             result.AddStyle("color", Styling?.Color, !string.IsNullOrEmpty(Styling?.Color));
             result.AddStyle("font-size", Styling?.Size, !string.IsNullOrEmpty(Styling?.Size));
-            result.AddStyle("transform", Styling?.TransformStyle, !string.IsNullOrEmpty(Styling?.TransformStyle));
+
+            var transform = Styling?.TransformStyle;
+            result.AddStyle("transform", transform, !string.IsNullOrEmpty(transform));
             return result.NullIfEmpty();
         }
     }
