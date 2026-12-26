@@ -1,4 +1,5 @@
-﻿using Bunit;
+﻿using System.Text;
+using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using VerifyTests.Blazor;
@@ -338,6 +339,24 @@ public class ComponentShould : VerifyBase
         component.Render(parameters => parameters.Add(p => p.Svg, icon));
 
         StringAssert.Contains(component.Find("svg").GetAttribute("style"), "2000ms");
+    }
+
+    [TestMethod]
+    public void RerenderGivenSameAttributeValueInstanceModified()
+    {
+        using var context = new BunitContext();
+        var state = new StringBuilder("first");
+        var attributes = new Dictionary<string, object> { { "data-state", state } };
+        var component = context.Render<Blazicon>(parameters =>
+        {
+            parameters.Add(p => p.Svg, IconFactory.Alert);
+            parameters.Add(p => p.Attributes, attributes);
+        });
+
+        state.Append("-second");
+        component.Render(parameters => parameters.Add(p => p.Attributes, attributes));
+
+        Assert.AreEqual("first-second", component.Find("svg").GetAttribute("data-state"));
     }
 
     [TestMethod]

@@ -10,7 +10,7 @@ namespace Blazicons;
 /// </summary>
 public class Blazicon : BlaziconBase
 {
-    private Dictionary<string, object> lastKnownAttributes = [];
+    private Dictionary<string, (object Value, string? Text)> lastKnownAttributes = [];
     private string? lastSvgContent;
     private int? lastSvgHash;
 
@@ -62,7 +62,7 @@ public class Blazicon : BlaziconBase
         // Capture what is being rendered so that ShouldRender can detect later changes, even to mutated instances.
         lastSvgContent = Svg?.Content;
         lastSvgHash = Svg?.GetHashCodeWithoutContent();
-        lastKnownAttributes = Attributes.ToDictionary(x => x.Key, x => x.Value);
+        lastKnownAttributes = Attributes.ToDictionary(x => x.Key, x => (x.Value, x.Value?.ToString()));
 
         if (Svg is not null)
         {
@@ -130,8 +130,11 @@ public class Blazicon : BlaziconBase
 
         foreach (var attribute in Attributes)
         {
-            // Values are compared directly since event handlers all share the same string representation.
-            if (!lastKnownAttributes.TryGetValue(attribute.Key, out var lastValue) || !AreSameValue(attribute.Value, lastValue))
+            // Values are compared directly since event handlers all share the same string representation. The text is
+            // compared as well to detect objects that were modified in place.
+            if (!lastKnownAttributes.TryGetValue(attribute.Key, out var last)
+                || !AreSameValue(attribute.Value, last.Value)
+                || attribute.Value?.ToString() != last.Text)
             {
                 return true;
             }
