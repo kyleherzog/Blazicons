@@ -133,8 +133,16 @@ public sealed class SvgIcon : BlaziconContentBase<SvgIcon>, IEquatable<SvgIcon>
     /// <inheritdoc/>
     public override int GetHashCode()
     {
+        return HashCode.Combine(Content, GetHashCodeWithoutContent());
+    }
+
+    /// <summary>
+    /// Gets a hash code of everything except <see cref="Content"/>, which can be large and thus expensive to hash.
+    /// </summary>
+    /// <returns>The hash code of all values other than the content.</returns>
+    internal int GetHashCodeWithoutContent()
+    {
         var hash = default(HashCode);
-        hash.Add(Content);
         hash.Add(GetAttributesHashCode());
         hash.Add(Color);
         hash.Add(Size);

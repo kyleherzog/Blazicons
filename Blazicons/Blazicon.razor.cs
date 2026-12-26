@@ -11,6 +11,7 @@ namespace Blazicons;
 public class Blazicon : BlaziconBase
 {
     private Dictionary<string, object> lastKnownAttributes = [];
+    private string? lastSvgContent;
     private int? lastSvgHash;
 
     /// <summary>
@@ -59,7 +60,8 @@ public class Blazicon : BlaziconBase
     protected override void BuildRenderTree(RenderTreeBuilder __builder)
     {
         // Capture what is being rendered so that ShouldRender can detect later changes, even to mutated instances.
-        lastSvgHash = Svg?.GetHashCode();
+        lastSvgContent = Svg?.Content;
+        lastSvgHash = Svg?.GetHashCodeWithoutContent();
         lastKnownAttributes = Attributes.ToDictionary(x => x.Key, x => x.Value);
 
         if (Svg is not null)
@@ -88,7 +90,10 @@ public class Blazicon : BlaziconBase
     /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        return lastSvgHash != Svg?.GetHashCode() || HasAttributesChanged();
+        // The content is compared rather than hashed since it is typically the same string instance.
+        return lastSvgContent != Svg?.Content
+            || lastSvgHash != Svg?.GetHashCodeWithoutContent()
+            || HasAttributesChanged();
     }
 
     private bool HasAttributesChanged()

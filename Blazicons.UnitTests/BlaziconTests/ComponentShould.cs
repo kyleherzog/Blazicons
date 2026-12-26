@@ -327,6 +327,33 @@ public class ComponentShould : VerifyBase
     }
 
     [TestMethod]
+    public void RerenderGivenSameAnimationInstanceModified()
+    {
+        using var context = new BunitContext();
+        var animation = BlaziconAnimation.Beat;
+        var icon = IconFactory.Alert.Animate(animation);
+        var component = context.Render<Blazicon>(parameters => parameters.Add(p => p.Svg, icon));
+
+        animation.WithDuration(2000);
+        component.Render(parameters => parameters.Add(p => p.Svg, icon));
+
+        StringAssert.Contains(component.Find("svg").GetAttribute("style"), "2000ms");
+    }
+
+    [TestMethod]
+    public void RerenderGivenSameSvgInstanceModified()
+    {
+        using var context = new BunitContext();
+        var icon = IconFactory.Alert;
+        var component = context.Render<Blazicon>(parameters => parameters.Add(p => p.Svg, icon));
+
+        icon.WithColor("#ff0000");
+        component.Render(parameters => parameters.Add(p => p.Svg, icon));
+
+        StringAssert.Contains(component.Find("svg").GetAttribute("style"), "#ff0000");
+    }
+
+    [TestMethod]
     public Task RerenderGivenSvgContentChanged()
     {
         using var context = new BunitContext();
@@ -348,5 +375,16 @@ public class ComponentShould : VerifyBase
         Assert.AreNotEqual(markup1, markup2);
 
         return Verify(markup2);
+    }
+
+    [TestMethod]
+    public void RerenderGivenSvgRemoved()
+    {
+        using var context = new BunitContext();
+        var component = context.Render<Blazicon>(parameters => parameters.Add(p => p.Svg, IconFactory.Alert));
+
+        component.Render(parameters => parameters.Add(p => p.Svg, null));
+
+        Assert.AreEqual(string.Empty, component.Markup);
     }
 }
