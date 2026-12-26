@@ -104,8 +104,8 @@ jobs:
     inputs:
       command: 'test'
       projects: |
-        !**/obj/**
         **/*UnitTests.dll
+        !**/obj/**
       arguments: '--configuration ${{ parameters.BuildConfiguration }} --no-build --logger trx'
       publishTestResults: true
 
