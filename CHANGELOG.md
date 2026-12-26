@@ -1,6 +1,9 @@
 # Changelog
 These are the list of changes to each version that has been released.
 
+## 4.1
+- [x] Updated Microsoft.AspNetCore.Components.Web to v10.0.16/8.0.34
+
 ## 4.0
 - [x] Added `BlaziconLayers` component to allow layering of icons
 - [x] Added `Animate()` method
