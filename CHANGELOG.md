@@ -1,6 +1,11 @@
 # Changelog
 These are the list of changes to each version that has been released.
 
+## 4.1
+- [x] Updated Microsoft.AspNetCore.Components.Web to v10.0.16/8.0.34
+- [x] Fixed event handlers and removed attributes not being updated on `Blazicon` when nothing else changed
+- [x] Fixed unnecessary re-rendering of icons with equivalent attributes
+
 ## 4.0
 - [x] Added `BlaziconLayers` component to allow layering of icons
 - [x] Added `Animate()` method

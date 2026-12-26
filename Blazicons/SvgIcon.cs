@@ -118,7 +118,7 @@ public sealed class SvgIcon : BlaziconContentBase<SvgIcon>, IEquatable<SvgIcon>
     {
         return other is not null
             && Content == other.Content
-            && Attributes == other.Attributes
+            && HasSameAttributes(other)
             && Color == other.Color
             && Size == other.Size
             && ScaleFactor.EquatesTo(other.ScaleFactor)
@@ -133,9 +133,17 @@ public sealed class SvgIcon : BlaziconContentBase<SvgIcon>, IEquatable<SvgIcon>
     /// <inheritdoc/>
     public override int GetHashCode()
     {
+        return HashCode.Combine(Content, GetHashCodeWithoutContent());
+    }
+
+    /// <summary>
+    /// Gets a hash code of everything except <see cref="Content"/>, which can be large and thus expensive to hash.
+    /// </summary>
+    /// <returns>The hash code of all values other than the content.</returns>
+    internal int GetHashCodeWithoutContent()
+    {
         var hash = default(HashCode);
-        hash.Add(Content);
-        hash.Add(Attributes);
+        hash.Add(GetAttributesHashCode());
         hash.Add(Color);
         hash.Add(Size);
         hash.Add(ScaleFactor);
@@ -146,5 +154,40 @@ public sealed class SvgIcon : BlaziconContentBase<SvgIcon>, IEquatable<SvgIcon>
         hash.Add(IsFlippedVertical);
         hash.Add(Animation);
         return hash.ToHashCode();
+    }
+
+    private int GetAttributesHashCode()
+    {
+        // XOR keeps the result independent of attribute order, consistent with HasSameAttributes.
+        var result = 0;
+        foreach (var attribute in Attributes)
+        {
+            result ^= HashCode.Combine(attribute.Key, attribute.Value);
+        }
+
+        return result;
+    }
+
+    private bool HasSameAttributes(SvgIcon other)
+    {
+        if (ReferenceEquals(Attributes, other.Attributes))
+        {
+            return true;
+        }
+
+        if (Attributes.Count != other.Attributes.Count)
+        {
+            return false;
+        }
+
+        foreach (var attribute in Attributes)
+        {
+            if (!other.Attributes.TryGetValue(attribute.Key, out var otherValue) || attribute.Value != otherValue)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

@@ -25,6 +25,17 @@ public class EqualsShould
     }
 
     [TestMethod]
+    public void ReturnFalseGivenOtherIconWithDifferentAttributeValue()
+    {
+        var icon = SvgIcon.FromPathData("M1 1", "0 0 24 24");
+        var other = SvgIcon.FromPathData("M1 1", "0 0 16 16");
+
+        var result = icon.Equals(other);
+
+        Assert.IsFalse(result);
+    }
+
+    [TestMethod]
     public void ReturnFalseGivenOtherIconWithDifferentColoring()
     {
         var icon = IconFactory.Alert;
@@ -131,6 +142,17 @@ public class EqualsShould
         var result = icon.Equals(new object());
 
         Assert.IsFalse(result);
+    }
+
+    [TestMethod]
+    public void ReturnTrueGivenOtherIconWithEquivalentAttributes()
+    {
+        var icon = SvgIcon.FromPathData("M1 1");
+        var other = SvgIcon.FromPathData("M1 1");
+
+        var result = icon.Equals(other);
+
+        Assert.IsTrue(result);
     }
 
     [TestMethod]
