@@ -10,7 +10,7 @@ namespace Blazicons;
 /// </summary>
 public class Blazicon : BlaziconBase
 {
-    private Dictionary<string, string> lastKnownAttributes = [];
+    private Dictionary<string, object> lastKnownAttributes = [];
     private int? lastSvgHash;
 
     /// <summary>
@@ -56,6 +56,10 @@ public class Blazicon : BlaziconBase
     /// <inheritdoc/>
     protected override void BuildRenderTree(RenderTreeBuilder __builder)
     {
+        // Capture what is being rendered so that ShouldRender can detect later changes, even to mutated instances.
+        lastSvgHash = Svg?.GetHashCode();
+        lastKnownAttributes = Attributes.ToDictionary(x => x.Key, x => x.Value);
+
         if (Svg is not null)
         {
             __builder.OpenElement(0, "svg");
@@ -79,27 +83,27 @@ public class Blazicon : BlaziconBase
     }
 
     /// <inheritdoc/>
-    protected override void OnAfterRender(bool firstRender)
-    {
-        lastSvgHash = Svg?.GetHashCode();
-    }
-
-    /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        var svgHash = Svg?.GetHashCode();
-        var hasSvgChanges = !lastSvgHash.Equals(svgHash);
-        lastSvgHash = svgHash;
-
-        return hasSvgChanges || HasAttributesChanged();
+        return lastSvgHash != Svg?.GetHashCode() || HasAttributesChanged();
     }
 
     private bool HasAttributesChanged()
     {
-        var attributes = Attributes.ToDictionary(x => x.Key, x => x.Value?.ToString() ?? string.Empty);
-        var result = !attributes.SequenceEqual(lastKnownAttributes);
+        if (Attributes.Count != lastKnownAttributes.Count)
+        {
+            return true;
+        }
 
-        lastKnownAttributes = attributes;
-        return result;
+        foreach (var attribute in Attributes)
+        {
+            // Values are compared directly since event handlers all share the same string representation.
+            if (!lastKnownAttributes.TryGetValue(attribute.Key, out var lastValue) || !Equals(attribute.Value, lastValue))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

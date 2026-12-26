@@ -1,4 +1,6 @@
-﻿namespace Blazicons.UnitTests.SvgIconTests;
+﻿using System.Collections.ObjectModel;
+
+namespace Blazicons.UnitTests.SvgIconTests;
 
 [TestClass]
 public class GetHashCodeShould
@@ -11,6 +13,15 @@ public class GetHashCodeShould
 
         var expected = icon.GetHashCode();
         var result = other.GetHashCode();
+
+        Assert.AreNotEqual(expected, result);
+    }
+
+    [TestMethod]
+    public void ReturnDifferentHashGivenDifferentAttributeValue()
+    {
+        var expected = SvgIcon.FromPathData("M1 1", "0 0 24 24").GetHashCode();
+        var result = SvgIcon.FromPathData("M1 1", "0 0 16 16").GetHashCode();
 
         Assert.AreNotEqual(expected, result);
     }
@@ -121,6 +132,18 @@ public class GetHashCodeShould
         var result = other.GetHashCode();
 
         Assert.AreNotEqual(expected, result);
+    }
+
+    [TestMethod]
+    public void ReturnSameHashGivenEquivalentAttributesInDifferentOrder()
+    {
+        var attributes = new Dictionary<string, string?> { { "viewBox", "0 0 24 24" }, { "fill", "none" } };
+        var reordered = new Dictionary<string, string?> { { "fill", "none" }, { "viewBox", "0 0 24 24" } };
+        var icon = SvgIcon.FromContent("<path />", new ReadOnlyDictionary<string, string?>(attributes));
+        var other = SvgIcon.FromContent("<path />", new ReadOnlyDictionary<string, string?>(reordered));
+
+        Assert.AreEqual(icon, other);
+        Assert.AreEqual(icon.GetHashCode(), other.GetHashCode());
     }
 
     [TestMethod]

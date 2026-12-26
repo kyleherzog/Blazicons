@@ -1,4 +1,6 @@
 ﻿using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using VerifyTests.Blazor;
 
 namespace Blazicons.UnitTests.BlaziconTests;
@@ -6,6 +8,58 @@ namespace Blazicons.UnitTests.BlaziconTests;
 [TestClass]
 public class ComponentShould : VerifyBase
 {
+    [TestMethod]
+    public void InvokeLatestHandlerGivenClickHandlerChanged()
+    {
+        using var context = new BunitContext();
+        var clicked = string.Empty;
+
+        Dictionary<string, object> CreateAttributes(string name)
+        {
+            return new() { { "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => clicked = name) } };
+        }
+
+        var component = context.Render<Blazicon>(parameters =>
+        {
+            parameters.Add(p => p.Svg, IconFactory.Alert);
+            parameters.Add(p => p.Attributes, CreateAttributes("first"));
+        });
+
+        foreach (var name in new[] { "second", "third" })
+        {
+            component.Render(parameters => parameters.Add(p => p.Attributes, CreateAttributes(name)));
+            component.Find("svg").Click();
+
+            Assert.AreEqual(name, clicked);
+        }
+    }
+
+    [TestMethod]
+    public void NotRerenderGivenEquivalentParameters()
+    {
+        using var context = new BunitContext();
+        void HandleClick()
+        {
+            // Only the identity of the handler matters.
+        }
+
+        void SetParameters(ComponentParameterCollectionBuilder<Blazicon> parameters)
+        {
+            parameters.Add(p => p.Svg, SvgIcon.FromPathData("M1 1"));
+            parameters.Add(p => p.Attributes, new Dictionary<string, object>
+            {
+                { "class", "hello" },
+                { "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, HandleClick) },
+            });
+        }
+
+        var component = context.Render<Blazicon>(SetParameters);
+        component.Render(SetParameters);
+        component.Render(SetParameters);
+
+        Assert.AreEqual(1, component.RenderCount);
+    }
+
     [TestMethod]
     public Task RenderNothingGivenSvgNotSet()
     {
@@ -226,6 +280,21 @@ public class ComponentShould : VerifyBase
 
         var output = Render.Component(template: template);
         return Verify(output);
+    }
+
+    [TestMethod]
+    public void RerenderGivenAttributeRemoved()
+    {
+        using var context = new BunitContext();
+        var component = context.Render<Blazicon>(parameters =>
+        {
+            parameters.Add(p => p.Svg, IconFactory.Alert);
+            parameters.Add(p => p.Attributes, new Dictionary<string, object> { { "class", "hello" } });
+        });
+
+        component.Render(parameters => parameters.Add(p => p.Attributes, new Dictionary<string, object>()));
+
+        Assert.IsFalse(component.Find("svg").HasAttribute("class"));
     }
 
     [TestMethod]
