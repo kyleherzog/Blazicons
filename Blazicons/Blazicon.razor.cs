@@ -96,6 +96,31 @@ public class Blazicon : BlaziconBase
             || HasAttributesChanged();
     }
 
+    private static bool AreSameValue(object? value, object? other)
+    {
+#if NET8_0
+        // .NET 8 compares the delegates of event callbacks by reference, so callbacks created separately from the same
+        // method are never equal. Compare what would be rendered instead, which exposes the underlying delegates.
+        return Equals(value, other)
+            || (value is not string && other is not string && Equals(GetRenderedValue(value), GetRenderedValue(other)));
+#else
+        return Equals(value, other);
+#endif
+    }
+
+#if NET8_0
+#pragma warning disable BL0006 // Render tree types are only read here to unwrap event callbacks.
+    private static object? GetRenderedValue(object? value)
+    {
+        using var builder = new RenderTreeBuilder();
+        builder.OpenElement(0, "svg");
+        builder.AddAttribute(1, "value", value);
+        var frames = builder.GetFrames();
+        return frames.Count > 1 ? frames.Array[1].AttributeValue : null;
+    }
+#pragma warning restore BL0006
+#endif
+
     private bool HasAttributesChanged()
     {
         if (Attributes.Count != lastKnownAttributes.Count)
@@ -106,7 +131,7 @@ public class Blazicon : BlaziconBase
         foreach (var attribute in Attributes)
         {
             // Values are compared directly since event handlers all share the same string representation.
-            if (!lastKnownAttributes.TryGetValue(attribute.Key, out var lastValue) || !Equals(attribute.Value, lastValue))
+            if (!lastKnownAttributes.TryGetValue(attribute.Key, out var lastValue) || !AreSameValue(attribute.Value, lastValue))
             {
                 return true;
             }
